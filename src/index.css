@@ -1,0 +1,110 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+@layer base {
+  :root {
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #0d0f12;
+    color: #f4f1ea;
+    overflow-x: hidden;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #d99b26;
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle investigative board texture */
+.board-surface {
+  background-color: #0d0f12;
+  background-image:
+    radial-gradient(rgba(244, 241, 234, 0.055) 1px, transparent 1px),
+    radial-gradient(rgba(244, 241, 234, 0.025) 1px, transparent 1px);
+  background-size: 28px 28px, 140px 140px;
+  background-position: 0 0, 14px 14px;
+}
+
+/* React Flow dark investigative overrides */
+.react-flow__controls {
+  background: #15181e !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+  overflow: hidden;
+}
+
+.react-flow__controls-button {
+  background: #15181e !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  fill: #d6d2c9 !important;
+  color: #d6d2c9 !important;
+  width: 32px !important;
+  height: 32px !important;
+}
+
+.react-flow__controls-button:hover {
+  background: #1e222b !important;
+  fill: #f4f1ea !important;
+}
+
+.react-flow__controls-button:last-child {
+  border-bottom: none !important;
+}
+
+.react-flow__minimap {
+  background: #13161b !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+
+.react-flow__attribution {
+  display: none !important;
+}
+
+@keyframes node-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-node-enter {
+  animation: node-enter 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

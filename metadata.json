@@ -1,0 +1,6 @@
+{
+  "name": "Rabbit Hole",
+  "description": "Turn any topic into an interactive visual map of connected people, organizations, places, events, concepts, and timelines.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

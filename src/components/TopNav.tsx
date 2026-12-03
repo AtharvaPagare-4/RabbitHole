@@ -6,10 +6,10 @@ import {
   FileJson,
   FolderOpen,
   Image as ImageIcon,
-  Network,
   Plus,
 } from 'lucide-react';
 import type { WorkspaceView } from '../types/investigation';
+import { BrandLogo } from './BrandLogo';
 
 interface TopNavProps {
   investigationTitle: string;
@@ -75,7 +75,7 @@ export function TopNav({
             className="flex items-center gap-1.5 sm:gap-2 text-left whitespace-nowrap shrink-0 cursor-pointer group"
             aria-label="Rabbit Hole home"
           >
-            <Network className="w-4 h-4 text-[#D99B26]" aria-hidden="true" />
+            <BrandLogo className="w-6 h-6 shrink-0" />
             <span className="hidden min-[400px]:inline font-display text-xs sm:text-base font-semibold tracking-tight text-[#F4F1EA] group-hover:text-[#D99B26] transition-colors">
               RABBIT HOLE
             </span>

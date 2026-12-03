@@ -13,6 +13,7 @@ interface EntitySearchBoxProps {
   onSelectEntity: (entity: SearchResultItem) => void;
   disabled?: boolean;
   externalQuery?: string;
+  inputId?: string;
 }
 
 export function EntitySearchBox({
@@ -21,6 +22,7 @@ export function EntitySearchBox({
   onSelectEntity,
   disabled = false,
   externalQuery,
+  inputId,
 }: EntitySearchBoxProps) {
   const [query, setQuery] = useState(externalQuery || '');
   const [results, setResults] = useState<SearchResultItem[]>([]);
@@ -211,6 +213,7 @@ export function EntitySearchBox({
         />
         <input
           ref={inputRef}
+          id={inputId}
           type="text"
           maxLength={120}
           value={query}

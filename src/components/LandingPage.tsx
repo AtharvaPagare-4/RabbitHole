@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, FolderOpen, Loader2, Network, RotateCcw } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowRight, FolderOpen, Loader2, RotateCcw } from 'lucide-react';
 import { ApiError } from '../services/apiClient';
 import { searchEntities } from '../services/researchApi';
 import type {
@@ -8,6 +8,7 @@ import type {
   SearchResultItem,
 } from '../types/investigation';
 import { EXAMPLE_TOPICS } from '../utils/constants';
+import { BrandLogo } from './BrandLogo';
 import { EntitySearchBox } from './EntitySearchBox';
 
 interface LandingPageProps {
@@ -20,6 +21,44 @@ interface LandingPageProps {
   onOpenSavedModal: () => void;
 }
 
+type WorkflowStepId = 'search' | 'expand' | 'evidence';
+
+const WORKFLOW_STEPS: Array<{
+  id: WorkflowStepId;
+  number: string;
+  title: string;
+  summary: string;
+  detail: string;
+}> = [
+  {
+    id: 'search',
+    number: '01.',
+    title: 'Sourced Knowledge Graph',
+    summary:
+      'Every node and relationship is drawn from live Wikidata records and Wikipedia summaries, with direct source links.',
+    detail:
+      'Type any person, organization, event, or concept above to generate a verified starting board centered on that entity.',
+  },
+  {
+    id: 'expand',
+    number: '02.',
+    title: 'Branch & Expand',
+    summary:
+      'Click any person, organization, or event to uncover deeper verified connections and trace timelines chronologically.',
+    detail:
+      'Use Explore Connections on any node card to branch outward, or switch to Timeline and Sources views to inspect verified dates and links.',
+  },
+  {
+    id: 'evidence',
+    number: '03.',
+    title: 'Pin Evidence & Notes',
+    summary:
+      'Build your own detective board with pinned evidence cards, clearly separated user hypotheses, and PNG/JSON export.',
+    detail:
+      'Pin key entities as evidence, draw manual USER CONNECTION links between any two nodes, save locally, or export as PNG or JSON.',
+  },
+];
+
 export function LandingPage({
   onSelectTopic,
   isBootstrapping,
@@ -31,12 +70,30 @@ export function LandingPage({
 }: LandingPageProps) {
   const [loadingExample, setLoadingExample] = useState<string | null>(null);
   const [exampleError, setExampleError] = useState<string | null>(null);
+  const [activeWorkflowStep, setActiveWorkflowStep] = useState<WorkflowStepId>('search');
   const exampleAbortRef = useRef<AbortController | null>(null);
+  const focusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     return () => {
       exampleAbortRef.current?.abort();
+      if (focusTimerRef.current !== null) {
+        clearTimeout(focusTimerRef.current);
+      }
     };
+  }, []);
+
+  const focusSearchInput = useCallback(() => {
+    const anchor = document.getElementById('search-anchor');
+    anchor?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (focusTimerRef.current !== null) {
+      clearTimeout(focusTimerRef.current);
+    }
+    focusTimerRef.current = setTimeout(() => {
+      focusTimerRef.current = null;
+      const input = document.getElementById('landing-search-input') as HTMLInputElement | null;
+      input?.focus();
+    }, 120);
   }, []);
 
   const handleExampleClick = async (topicQuery: string) => {
@@ -65,57 +122,48 @@ export function LandingPage({
     }
   };
 
+  const activeStep =
+    WORKFLOW_STEPS.find((step) => step.id === activeWorkflowStep) || WORKFLOW_STEPS[0];
+
   return (
     <div className="min-h-screen board-surface flex flex-col">
       {/* Minimal Top Bar */}
       <header className="w-full border-b border-white/8 bg-[#0D0F12]/90 backdrop-blur-sm">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
-            <Network className="w-5 h-5 text-[#D99B26]" aria-hidden="true" />
+            <BrandLogo className="w-7 h-7 shrink-0" />
             <span className="font-display text-lg font-semibold tracking-tight text-[#F4F1EA]">
               Rabbit Hole
             </span>
           </div>
 
-          <nav className="hidden sm:flex items-center gap-6 text-sm text-[#A6A29A]">
-            <a href="#how-it-works" className="hover:text-[#F4F1EA] transition-colors whitespace-nowrap">
-              Workflow
-            </a>
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             {savedInvestigations.length > 0 && (
               <button
                 type="button"
                 onClick={onOpenSavedModal}
-                className="hover:text-[#F4F1EA] transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-lg border border-white/12 bg-white/5 text-xs font-medium text-[#F4F1EA] hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
-                Saved Boards ({savedInvestigations.length})
+                <FolderOpen className="w-3.5 h-3.5 text-[#D99B26] shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline">Saved Boards</span>
+                <span className="sm:hidden">Saved</span>
+                <span className="tabular-nums">({savedInvestigations.length})</span>
               </button>
             )}
-          </nav>
-
-          <div className="shrink-0">
-            {savedInvestigations.length > 0 ? (
-              <button
-                type="button"
-                onClick={onOpenSavedModal}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-white/12 bg-white/5 text-xs font-medium text-[#F4F1EA] hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <FolderOpen className="w-3.5 h-3.5 text-[#D99B26]" aria-hidden="true" />
-                Open Saved
-              </button>
-            ) : (
-              <a
-                href="#search-anchor"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-white/12 bg-white/5 text-xs font-medium text-[#F4F1EA] hover:bg-white/10 transition-colors whitespace-nowrap"
-              >
-                Start Research
-              </a>
-            )}
+            <button
+              type="button"
+              onClick={focusSearchInput}
+              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg bg-[#D99B26] text-[#0D0F12] text-xs font-semibold hover:bg-[#E4AC3E] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <span className="hidden min-[400px]:inline">Start Research</span>
+              <span className="min-[400px]:hidden">Start</span>
+            </button>
           </div>
         </div>
       </header>
 
       {/* Main Hero */}
-      <main className="flex-1 flex flex-col justify-center px-5 sm:px-8 py-12 sm:py-20">
+      <main className="flex-1 flex flex-col justify-center px-4 sm:px-8 py-10 sm:py-16">
         <div className="max-w-3xl mx-auto w-full">
           <div className="mb-8">
             <h1 className="font-display text-4xl sm:text-5xl md:text-[3.5rem] font-semibold leading-[1.1] tracking-tight text-[#F4F1EA] text-balance mb-4">
@@ -130,6 +178,7 @@ export function LandingPage({
           <div id="search-anchor" className="mb-5">
             <EntitySearchBox
               variant="hero"
+              inputId="landing-search-input"
               placeholder="What are you curious about?"
               onSelectEntity={onSelectTopic}
               disabled={isBootstrapping}
@@ -186,7 +235,7 @@ export function LandingPage({
           )}
 
           {/* Subtle Interactive Example Topic Buttons */}
-          <div className="flex flex-wrap items-center gap-2 text-sm mb-14">
+          <div className="flex flex-wrap items-center gap-2 text-sm mb-12">
             <span className="text-xs text-[#7D7970] mr-1">Try exploring:</span>
             {EXAMPLE_TOPICS.map((ex) => (
               <button
@@ -201,35 +250,104 @@ export function LandingPage({
             ))}
           </div>
 
-          {/* Workflow Summary */}
+          {/* Interactive Workflow Section */}
           <section
             id="how-it-works"
             aria-label="Investigative workflow"
-            className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-8 border-t border-white/8"
+            className="pt-8 border-t border-white/8 space-y-5"
           >
-            <div>
-              <h2 className="text-sm font-semibold text-[#F4F1EA] mb-1.5">
-                01. Sourced Knowledge Graph
+            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+              <h2 className="text-sm font-semibold text-[#F4F1EA]">
+                Investigative Workflow
               </h2>
-              <p className="text-xs text-[#9C988F] leading-relaxed">
-                Every node and relationship is drawn from live Wikidata records and Wikipedia summaries, with direct source links.
+              <p className="text-xs text-[#8E8A81]">
+                Search · Discover · Expand · Connect · Save
               </p>
             </div>
-            <div>
-              <h2 className="text-sm font-semibold text-[#F4F1EA] mb-1.5">
-                02. Branch &amp; Expand
-              </h2>
-              <p className="text-xs text-[#9C988F] leading-relaxed">
-                Click any person, organization, or event to uncover deeper verified connections and trace timelines chronologically.
-              </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {WORKFLOW_STEPS.map((step) => {
+                const isActive = step.id === activeWorkflowStep;
+                return (
+                  <button
+                    key={step.id}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => setActiveWorkflowStep(step.id)}
+                    className={`text-left p-4 rounded-xl border transition-colors cursor-pointer ${
+                      isActive
+                        ? 'border-[#D99B26]/60 bg-[#15181E]'
+                        : 'border-white/10 bg-[#12151A] hover:border-white/20'
+                    }`}
+                  >
+                    <h3
+                      className={`text-sm font-semibold mb-1.5 ${
+                        isActive ? 'text-[#D99B26]' : 'text-[#F4F1EA]'
+                      }`}
+                    >
+                      {step.number} {step.title}
+                    </h3>
+                    <p className="text-xs text-[#9C988F] leading-relaxed">
+                      {step.summary}
+                    </p>
+                  </button>
+                );
+              })}
             </div>
-            <div>
-              <h2 className="text-sm font-semibold text-[#F4F1EA] mb-1.5">
-                03. Pin Evidence &amp; Notes
-              </h2>
-              <p className="text-xs text-[#9C988F] leading-relaxed">
-                Build your own detective board with pinned evidence cards, clearly separated user hypotheses, and PNG/JSON export.
+
+            <div className="pt-4 border-t border-white/8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p className="text-xs text-[#D6D2C9] leading-relaxed">
+                <span className="font-semibold text-[#F4F1EA]">
+                  {activeStep.number} {activeStep.title}:
+                </span>{' '}
+                {activeStep.detail}
               </p>
+
+              <div className="shrink-0">
+                {activeStep.id === 'search' && (
+                  <button
+                    type="button"
+                    onClick={focusSearchInput}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/12 bg-[#15181E] text-xs font-medium text-[#F4F1EA] hover:border-[#D99B26]/55 transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <span>Focus search</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#D99B26]" aria-hidden="true" />
+                  </button>
+                )}
+
+                {activeStep.id === 'expand' && (
+                  <button
+                    type="button"
+                    disabled={isBootstrapping || Boolean(loadingExample)}
+                    onClick={() => void handleExampleClick(EXAMPLE_TOPICS[0].query)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/12 bg-[#15181E] text-xs font-medium text-[#F4F1EA] hover:border-[#D99B26]/55 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                  >
+                    <span>Try {EXAMPLE_TOPICS[0].label}</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#D99B26]" aria-hidden="true" />
+                  </button>
+                )}
+
+                {activeStep.id === 'evidence' &&
+                  (savedInvestigations.length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={onOpenSavedModal}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/12 bg-[#15181E] text-xs font-medium text-[#F4F1EA] hover:border-[#D99B26]/55 transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <span>Open saved boards</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#D99B26]" aria-hidden="true" />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={focusSearchInput}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/12 bg-[#15181E] text-xs font-medium text-[#F4F1EA] hover:border-[#D99B26]/55 transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <span>Start a board</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#D99B26]" aria-hidden="true" />
+                    </button>
+                  ))}
+              </div>
             </div>
           </section>
 
